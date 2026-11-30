@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Academy</title>
+<meta name="description" content="Learn to design, build and analyse a Power BI dashboard for Pour Decisions, through five interactive missions.">
+<style>
+:root{
+  --navy:#003E66; --navy2:#0B2F4A; --cyan:#008DA5; --green:#57B29F; --gold:#CF9500;
+  --bg:#F3F6F7; --card:#FFFFFF; --ink:#1F2A30; --grey:#5F6E75; --line:#CDD7DC;
+  --mint:#E4F2EE; --pale:#E6F2F6; --red:#C0392B; --amber:#FFF6E3; --yellow:#F2C811;
+  --radius:14px; --shadow:0 2px 10px rgba(0,40,70,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:16px;line-height:1.5}
+button{font:inherit;cursor:pointer}
+a{color:var(--cyan)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+
+/* top bar */
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20;border-bottom:5px solid var(--gold)}
+header.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;cursor:pointer;background:none;border:0;color:#fff;padding:0}
+.brand .cup{width:34px;height:34px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:18px}
+.xpbox{margin-left:auto;display:flex;align-items:center;gap:12px;flex:1;justify-content:flex-end;min-width:0}
+@media(max-width:560px){.xpbar{width:70px}.nx{display:none}.xpmeta{white-space:nowrap}.brand{font-size:17px}h1{font-size:27px}.qtext{font-size:19px}}
+.xpmeta{font-size:13px;color:#B4C6D2;text-align:right;line-height:1.2}
+.xpmeta b{color:#fff;font-size:14px}
+.xpbar{width:160px;height:12px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--yellow));transition:width .6s}
+
+/* layout */
+main{padding:28px 0 60px}
+.screen{display:none;animation:fade .35s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:34px;line-height:1.15;margin:0 0 8px;color:var(--navy)}
+h2{font-size:24px;margin:0 0 6px;color:var(--navy)}
+h3{font-size:18px;margin:0 0 6px;color:var(--navy)}
+.lead{font-size:18px;color:var(--grey);max-width:760px;margin:0 0 20px}
+.eyebrow{display:inline-block;background:var(--green);color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:99px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.muted{color:var(--grey)}
+.small{font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spacer{height:18px}
+
+/* buttons */
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:600;background:var(--navy);color:#fff;transition:transform .08s,background .2s}
+.btn:hover{background:var(--navy2)}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.gold{background:var(--gold)}
+.btn.green{background:var(--green)}
+.btn.ghost{background:transparent;color:var(--navy);border:1px dashed var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.back{display:block;background:none;border:0;color:var(--cyan);font-weight:600;padding:0;margin-bottom:14px}
+
+/* home */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center;margin-bottom:26px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.brief{background:var(--navy);color:#fff;border-radius:var(--radius);padding:22px;border-left:8px solid var(--gold)}
+.brief h3{color:#fff}
+.brief p{margin:6px 0;color:#D8E6EC}
+.namebox{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.namebox input{flex:1;min-width:180px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);font:inherit}
+.missions{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.mission{position:relative;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s;border-top:6px solid var(--cyan)}
+.mission:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,40,70,.12)}
+.mission .num{font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:.08em;text-transform:uppercase}
+.mission h3{margin:6px 0}
+.mission p{margin:0;color:var(--grey);font-size:14px}
+.mission .tag{position:absolute;top:14px;right:14px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--pale);color:var(--navy)}
+.mission.done{border-top-color:var(--green)}
+.mission.done .tag{background:var(--green);color:#fff}
+.mission.locked{opacity:.55}
+.mission.locked .tag{background:#eee;color:#777}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.badge{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px 6px 6px;font-size:14px;color:var(--grey)}
+.badge .ic{width:28px;height:28px;border-radius:50%;background:#e9eef0;display:grid;place-items:center;font-size:15px;filter:grayscale(1);opacity:.6}
+.badge.got{color:var(--ink);border-color:var(--green)}
+.badge.got .ic{background:var(--mint);filter:none;opacity:1}
+
+/* step tabs */
+.steps{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.step{padding:8px 14px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--grey)}
+.step.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.step.ok{background:var(--mint);color:var(--navy);border-color:var(--green)}
+
+/* quiz style */
+.qtext{font-size:22px;font-weight:700;color:var(--navy);margin:4px 0 16px}
+.opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.opt{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center;transition:border .15s,background .15s}
+.opt:hover{border-color:var(--cyan)}
+.opt.right{border-color:var(--green);background:var(--mint)}
+.opt.wrong{border-color:var(--red);background:#FBEAEA}
+.opt svg{flex:0 0 auto}
+.feedback{margin-top:14px;padding:14px 16px;border-radius:12px;display:none}
+.feedback.on{display:block}
+.feedback.good{background:var(--mint);border-left:6px solid var(--green)}
+.feedback.bad{background:#FBEAEA;border-left:6px solid var(--red)}
+.feedback.info{background:var(--amber);border-left:6px solid var(--gold)}
+.progress{height:8px;background:#e3eaed;border-radius:99px;overflow:hidden;margin:4px 0 16px}
+.progress i{display:block;height:100%;background:var(--cyan);width:0;transition:width .4s}
+
+/* layout builder */
+.lb{display:grid;grid-template-columns:260px 1fr;gap:18px}
+@media(max-width:820px){.lb{grid-template-columns:1fr}}
+.palette{display:flex;flex-direction:column;gap:8px}
+.chip{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:9px 10px;text-align:left;font-size:14px}
+.chip.sel{border-color:var(--gold);background:var(--amber)}
+.chip.used{opacity:.35}
+.chip .sw{width:26px;height:20px;border-radius:4px;flex:0 0 auto}
+.canvas{background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:12px;display:grid;gap:10px;grid-template-columns:repeat(4,1fr);grid-template-areas:
+ "title title title title"
+ "k1 k2 k3 k4"
+ "main main side filt"
+ "main main side filt"
+ "detail detail detail detail"
+ "note note note note"}
+.slot{border:2px dashed #b9c7ce;border-radius:10px;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:#8aa0aa;padding:6px;background:#fafcfd;transition:background .15s,border .15s}
+.slot:hover{background:var(--pale)}
+.slot.filled{border-style:solid;border-color:var(--cyan);background:#fff;color:var(--ink);font-weight:600}
+.slot.hint{border-color:var(--gold)}
+.slot[data-slot=title]{grid-area:title}
+.slot[data-slot=k1]{grid-area:k1}.slot[data-slot=k2]{grid-area:k2}.slot[data-slot=k3]{grid-area:k3}.slot[data-slot=k4]{grid-area:k4}
+.slot[data-slot=main]{grid-area:main;min-height:150px}
+.slot[data-slot=side]{grid-area:side;min-height:150px}
+.slot[data-slot=filt]{grid-area:filt;min-height:150px}
+.slot[data-slot=detail]{grid-area:detail}
+.slot[data-slot=note]{grid-area:note;min-height:44px}
+@media(max-width:560px){.canvas{grid-template-columns:1fr 1fr;grid-template-areas:"title title" "k1 k2" "k3 k4" "main main" "side filt" "detail detail" "note note"}}
+.scorelist{list-style:none;padding:0;margin:10px 0 0}
+.scorelist li{padding:6px 0 6px 30px;position:relative;border-bottom:1px solid #eef2f4}
+.scorelist li:before{position:absolute;left:0;top:6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+.scorelist li.y:before{content:"✓";background:var(--green)}
+.scorelist li.n:before{content:"!";background:var(--red)}
+
+/* power query kitchen */
+.pq{display:grid;grid-template-columns:230px minmax(0,1fr) 240px;gap:14px}
+.pq>*,.lb>*,.grid>*,.hero>*{min-width:0}
+@media(max-width:980px){.pq{grid-template-columns:1fr}}
+.pqpanel{background:#FAF9F8;border:1px solid var(--line);border-radius:12px;padding:12px}
+.pqpanel h4{margin:0 0 8px;font-size:14px;color:var(--navy);text-transform:uppercase;letter-spacing:.05em}
+.tool{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-bottom:7px;font-size:14px}
+.tool:hover{border-color:var(--cyan);background:var(--pale)}
+.tool small{display:block;color:var(--grey);font-size:12px}
+.tool.used{border-color:var(--green);background:var(--mint)}
+.applied{list-style:none;padding:0;margin:0}
+.applied li{background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 9px;margin-bottom:6px;font-size:13px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.applied li:last-child{background:#CCE4F7;border-color:#118DFF}
+.applied li button{border:0;background:none;color:var(--red);font-size:16px;line-height:1;padding:0 2px}
+.tablewrap{overflow:auto;max-height:470px;border:1px solid var(--line);border-radius:10px;background:#fff}
+table.dt{border-collapse:collapse;width:100%;font-size:13px}
+table.dt th{position:sticky;top:0;background:#EDEBE9;text-align:left;padding:7px 9px;font-weight:700;white-space:nowrap}
+table.dt td{padding:6px 9px;border-top:1px solid #eee;white-space:pre}
+table.dt td.bad{background:#FBEAEA;color:var(--red);font-weight:700}
+table.dt td.err{background:#FBEAEA;color:var(--red);font-style:italic}
+table.dt tr.flash td{animation:flash .9s}
+@keyframes flash{from{background:#FFF1B8}to{background:transparent}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .l{font-size:12px;color:var(--grey);text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-size:22px;font-weight:700;color:var(--navy)}
+.kpi.warn .v{color:var(--red)}
+.kpi.ok .v{color:var(--green)}
+.goal{list-style:none;padding:0;margin:0;font-size:14px}
+.goal li{padding:5px 0 5px 26px;position:relative}
+.goal li:before{content:"";position:absolute;left:0;top:7px;width:16px;height:16px;border-radius:4px;border:2px solid var(--line);background:#fff}
+.goal li.y:before{background:var(--green);border-color:var(--green)}
+.goal li.y{color:var(--navy);font-weight:600}
+
+/* dax lab */
+.formula{min-height:58px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:Consolas,"Courier New",monospace}
+.formula .lhs{color:var(--grey);font-weight:700;margin-right:4px}
+.tok{font-family:Consolas,"Courier New",monospace;font-size:15px;border:1px solid var(--line);background:#F7FAFB;border-radius:7px;padding:6px 10px;color:#0A5C9E}
+.tok.fn{color:#7B2C8E;font-weight:700}
+.tok.col{color:#0A5C9E}
+.tok.str{color:#A33}
+.tok.used{visibility:hidden}
+.tokens{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cardval{background:var(--mint);border:2px solid var(--green);border-radius:12px;padding:14px 16px;min-width:170px}
+.cardval .l{font-size:13px;color:var(--grey)}
+.cardval .v{font-size:28px;font-weight:800;color:var(--navy)}
+.slicer{display:flex;gap:8px;flex-wrap:wrap}
+.slicer button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-weight:600;color:var(--grey)}
+.slicer button.on{background:var(--cyan);border-color:var(--cyan);color:#fff}
+.sortgrid{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.pill2{display:flex;gap:6px}
+.pill2 button{border:2px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-weight:600;font-size:14px}
+.pill2 button.right{border-color:var(--green);background:var(--mint)}
+.pill2 button.wrong{border-color:var(--red);background:#FBEAEA}
+
+/* claim checker dashboard */
+.minidash{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.bars{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.bar{display:grid;grid-template-columns:90px 1fr 76px;align-items:center;gap:8px;font-size:14px}
+.bar i{display:block;height:22px;background:var(--cyan);border-radius:4px}
+.bar span{text-align:right;font-weight:600}
+.caveat{margin-top:10px;font-size:13px;background:var(--amber);border-left:4px solid var(--gold);padding:7px 10px;border-radius:6px;color:#6E4E00}
+
+/* boss */
+.timer{height:10px;background:#e3eaed;border-radius:99px;overflow:hidden}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));width:100%}
+.bossstat{display:flex;gap:18px;flex-wrap:wrap;font-weight:700;color:var(--navy);margin-bottom:8px}
+.streak{color:var(--gold)}
+
+/* certificate */
+.cert{background:#fff;border:10px solid var(--navy);outline:3px solid var(--gold);outline-offset:-18px;border-radius:6px;padding:46px 30px;text-align:center;max-width:780px;margin:0 auto}
+.cert .t{letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);font-weight:700;font-size:14px}
+.cert .n{font-size:40px;font-weight:800;color:var(--navy);margin:14px 0 6px}
+.cert .s{color:var(--grey)}
+
+/* toast + modal */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:transform .35s,opacity .35s;opacity:0;z-index:50;font-weight:600;max-width:92vw}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,30,50,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:fade .25s}
+.modal .big{font-size:52px;text-align:center}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
+.tip{background:var(--pale);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.kbd{font-family:Consolas,monospace;background:#EDEBE9;border-radius:5px;padding:1px 6px;font-size:13px}
+footer{color:var(--grey);font-size:13px;text-align:center;padding:20px 0 40px}
+@media print{header.top,footer,.noprint,.back{display:none!important}.screen{display:none!important}#s-cert{display:block!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <button class="brand" onclick="go('home')" aria-label="Back to the mission board"><span class="cup">☕</span>Dashboard Academy</button>
+    <div class="xpbox">
+      <div class="xpmeta"><b id="lvlname">Barista Intern</b><br><span id="beans">0 beans</span></div>
+      <div class="xpbar" aria-hidden="true"><i id="xpfill"></i></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+
+<!-- HOME -->
+<section class="screen on" id="s-home">
+  <div class="hero">
+    <div>
+      <span class="eyebrow">SEN606 Data Analytics</span>
+      <h1>Build Pour Decisions a dashboard she will actually use</h1>
+      <p class="lead">Five missions, in order. Design it, clean the data in Power Query, write the measures in DAX, choose the right analytical methods, then survive Monday morning with the owner. Every right answer earns beans.</p>
+      <div class="badges" id="badges"></div>
+    </div>
+    <div class="brief">
+      <h3>Your brief</h3>
+      <p>Pour Decisions runs four coffee shops on the Fylde coast, Fleetwood, Cleveleys, Poulton and St Annes.</p>
+      <p>The owner has signed off Power BI. She wants one page she can open on a Monday morning, read in five minutes, and make a decision from.</p>
+      <p>The data is the same pack you know. Nothing has been cleaned for you.</p>
+      <div class="namebox">
+        <input id="pname" placeholder="Your name for the certificate" maxlength="40" aria-label="Your name">
+        <button class="btn gold" onclick="saveName()">Save</button>
+      </div>
+    </div>
+  </div>
+  <h2>Mission board</h2>
+  <p class="muted small" style="margin-top:0">Missions unlock in order, because each one depends on the last. Your progress saves in this browser.</p>
+  <div class="missions" id="missions"></div>
+  <div class="spacer"></div>
+  <div class="row noprint"><button class="btn ghost small" onclick="resetAll()">Start again from scratch</button></div>
+</section>
+
+<!-- MISSION 1 DESIGN -->
+<section class="screen" id="s-design">
+  <button class="back" onclick="go('home')">← Mission board</button>
+  <span class="eyebrow">Mission 1 · Design</span>
+  <h1>Design before you build</h1>
+  <p class="lead">A dashboard is not a place to put data, it is a place somebody makes a decision. First pick the right chart for each of her questions, then lay out the page.</p>
+  <div class="steps" id="d-steps">
+    <span class="step on" id="d-tab1">Part A · Chart match</span>
+    <span class="step" id="d-tab2">Part B · Layout builder</span>
+  </div>
+  <div id="d-part1" class="card">
+    <div class="row" style="justify-content:space-between"><span class="muted small" id="cm-count"></span><span class="muted small">Start from the question, not the gallery</span></div>
+    <div class="progress"><i id="cm-prog"></i></div>
+    <div class="qtext" id="cm-q"></div>
+    <div class="opts" id="cm-opts"></div>
+    <div class="feedback" id="cm-fb"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="cm-next" style="display:none" onclick="cmNext()">Next question →</button></div>
+  </div>
+  <div id="d-part2" style="display:none">
+    <div class="lb">
+      <div class="card" style="padding:14px">
+        <h3>Components</h3>
+        <p class="small muted" style="margin-top:0">Tap a component, then tap a space on the page. Tap a filled space to clear it. Not everything here belongs on her page.</p>
+        <div class="palette" id="palette"></div>
+      </div>
+      <div>
+        <div class="canvas" id="canvas"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn green" onclick="scoreLayout()">Check my design</button>
+          <button class="btn alt" onclick="clearLayout()">Clear the page</button>
+        </div>
+        <div class="card" id="lb-result" style="display:none;margin-top:14px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MISSION 2 POWER QUERY -->
+<section class="screen" id="s-pq">
+  <button class="back" onclick="go('home')">← Mission board</button>
+  <span class="eyebrow">Mission 2 · Development</span>
+  <h1>The Power Query kitchen</h1>
+  <p class="lead">These are real faults from the till exports. Apply transformations from the ribbon, watch Applied Steps build up, and watch what each step does to the figure the owner sees. Order matters.</p>
+  <div class="kpis" id="pq-kpis"></div>
+  <div class="pq">
+    <div class="pqpanel">
+      <h4>Transform ribbon</h4>
+      <div id="pq-tools"></div>
+    </div>
+    <div>
+      <div class="tablewrap"><table class="dt" id="pq-table"></table></div>
+      <div class="feedback info on" id="pq-fb" style="margin-top:12px">Start by looking at the site column. How many ways can you spell four towns?</div>
+    </div>
+    <div class="pqpanel">
+      <h4>Applied steps</h4>
+      <ul class="applied" id="pq-applied"></ul>
+      <h4 style="margin-top:16px">Your goal</h4>
+      <ul class="goal" id="pq-goal"></ul>
+      <button class="btn green" id="pq-apply" style="width:100%;margin-top:12px" onclick="pqCloseApply()">Close &amp; Apply</button>
+    </div>
+  </div>
+</section>
+
+<!-- MISSION 3 DAX -->
+<section class="screen" id="s-dax">
+  <button class="back" onclick="go('home')">← Mission board</button>
+  <span class="eyebrow">Mission 3 · DAX</span>
+  <h1>The DAX lab</h1>
+  <p class="lead">A measure is a calculation that lives in the model, written once and used on any visual. Build each formula by tapping the tokens in order. The card shows what Power BI would return on your cleaned sample.</p>
+  <div class="steps" id="x-steps"></div>
+  <div id="x-build" class="card">
+    <h3 id="x-title"></h3>
+    <p class="muted" id="x-desc" style="margin-top:0"></p>
+    <div class="formula" id="x-formula"></div>
+    <div class="tokens" id="x-tokens"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn green" onclick="daxCheck()">Check measure</button>
+      <button class="btn alt" onclick="daxReset()">Clear</button>
+      <button class="btn ghost" onclick="daxHint()">Hint</button>
+    </div>
+    <div class="feedback" id="x-fb"></div>
+  </div>
+  <div id="x-context" class="card" style="display:none">
+    <h3>Filter context, the thing that makes measures clever</h3>
+    <p class="muted" style="margin-top:0">Use the slicer. Every measure recalculates for whatever is selected, because it is evaluated in the filter context of the visual. Watch the last card closely.</p>
+    <div class="slicer" id="x-slicer"></div>
+    <div class="row" style="margin-top:14px" id="x-cards"></div>
+    <div class="feedback info on" id="x-ctxfb">Choose a site on the slicer.</div>
+    <div class="row" style="margin-top:14px"><button class="btn" onclick="daxToQuiz()">Next, measure or column →</button></div>
+  </div>
+  <div id="x-quiz" class="card" style="display:none">
+    <h3>Measure or calculated column?</h3>
+    <p class="muted" style="margin-top:0">A column is worked out once per row and stored. A measure is worked out on demand for whatever the visual is showing. Sort each one.</p>
+    <div class="sortgrid" id="x-sort"></div>
+    <div class="feedback" id="x-sortfb"></div>
+  </div>
+</section>
+
+<!-- MISSION 4 ANALYSIS -->
+<section class="screen" id="s-an">
+  <button class="back" onclick="go('home')">← Mission board</button>
+  <span class="eyebrow">Mission 4 · Analytical methods</span>
+  <h1>The analyst's toolkit</h1>
+  <p class="lead">A method is what you do to the numbers. Not the tool, and not the chart. Then the harder part, knowing what your dashboard can honestly say.</p>
+  <div class="steps">
+    <span class="step on" id="a-tab1">Part A · Pick the method</span>
+    <span class="step" id="a-tab2">Part B · Claim checker</span>
+  </div>
+  <div id="a-part1" class="card">
+    <div class="row" style="justify-content:space-between"><span class="muted small" id="am-count"></span></div>
+    <div class="progress"><i id="am-prog"></i></div>
+    <div class="qtext" id="am-q"></div>
+    <div class="opts" id="am-opts"></div>
+    <div class="feedback" id="am-fb"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="am-next" style="display:none" onclick="amNext()">Next →</button></div>
+  </div>
+  <div id="a-part2" style="display:none">
+    <div class="grid g2">
+      <div class="minidash">
+        <h3 style="margin-bottom:0">Pour Decisions, week to 6 September 2026</h3>
+        <div class="kpis" style="margin-top:10px">
+          <div class="kpi"><div class="l">Sales</div><div class="v">£13,514</div></div>
+          <div class="kpi"><div class="l">Transactions</div><div class="v">3,032</div></div>
+          <div class="kpi"><div class="l">Loyalty share</div><div class="v">33.8%</div></div>
+        </div>
+        <div class="small muted">Sales by site, sorted</div>
+        <div class="bars" id="a-bars"></div>
+        <div class="caveat">Excludes raw material costs, wages, rent and the loyalty app fee. This is sales, not profit. One week of data.</div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><span class="muted small" id="cc-count"></span></div>
+        <div class="progress"><i id="cc-prog"></i></div>
+        <p class="small muted" style="margin:0">Does the dashboard support this statement?</p>
+        <div class="qtext" id="cc-q"></div>
+        <div class="opts" id="cc-opts" style="grid-template-columns:1fr"></div>
+        <div class="feedback" id="cc-fb"></div>
+        <div class="row" style="margin-top:14px"><button class="btn" id="cc-next" style="display:none" onclick="ccNext()">Next →</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MISSION 5 BOSS -->
+<section class="screen" id="s-boss">
+  <button class="back" onclick="go('home')">← Mission board</button>
+  <span class="eyebrow">Mission 5 · Boss level</span>
+  <h1>Monday morning with the owner</h1>
+  <div id="b-intro" class="card">
+    <p class="lead" style="margin-bottom:10px">She has opened your dashboard, she has a coffee, and she has questions. Ten of them, twenty seconds each. Get them right in a row and your streak multiplies the beans.</p>
+    <p class="muted">Seven or more right and you have earned your certificate.</p>
+    <button class="btn gold" onclick="bossStart()">I am ready</button>
+  </div>
+  <div id="b-game" class="card" style="display:none">
+    <div class="bossstat"><span id="b-n"></span><span>Score <span id="b-score">0</span></span><span class="streak" id="b-streak"></span></div>
+    <div class="timer"><i id="b-timer"></i></div>
+    <div class="qtext" id="b-q" style="margin-top:16px"></div>
+    <div class="opts" id="b-opts"></div>
+    <div class="feedback" id="b-fb"></div>
+  </div>
+  <div id="b-end" class="card" style="display:none"></div>
+</section>
+
+<!-- CERTIFICATE -->
+<section class="screen" id="s-cert">
+  <button class="back" onclick="go('home')">← Mission board</button>
+  <div class="cert" id="certbox"></div>
+  <div class="row noprint" style="justify-content:center;margin-top:18px"><button class="btn" onclick="window.print()">Print or save as PDF</button></div>
+</section>
+
+</main>
+<footer>Dashboard Academy · SEN606 Data Analytics · Blackpool School of Computing · Pour Decisions is a fictional client built for this module</footer>
+
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalbox"></div></div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ======================================================= STATE */
+const STORE='dashboardAcademy_v1';
+let S={name:'',beans:0,done:{},badges:{}};
+function load(){try{const t=localStorage.getItem(STORE);if(t)S=Object.assign(S,JSON.parse(t));}catch(e){}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+load();
+
+const LEVELS=[[0,'Barista Intern'],[60,'Shift Lead'],[160,'Junior Analyst'],[300,'Data Analyst'],[460,'Head of Data']];
+function level(){let l=LEVELS[0],n=null;for(let i=0;i<LEVELS.length;i++){if(S.beans>=LEVELS[i][0]){l=LEVELS[i];n=LEVELS[i+1]||null;}}return{l,n};}
+function renderXP(){
+  const {l,n}=level();
+  document.getElementById('lvlname').textContent=l[1];
+  document.getElementById('beans').innerHTML=S.beans+' beans'+(n?'<span class="nx"> · '+(n[0]-S.beans)+' to '+n[1]+'</span>':'');
+  const pct=n?((S.beans-l[0])/(n[0]-l[0]))*100:100;
+  document.getElementById('xpfill').style.width=Math.max(4,pct)+'%';
+}
+function addBeans(n,why){
+  const before=level().l[1];
+  S.beans+=n;save();renderXP();
+  const after=level().l[1];
+  if(after!==before){toast('Level up! You are now '+after+' ☕');confetti(80);}
+  else if(why)toast('+'+n+' beans · '+why);
+}
+
+/* ======================================================= UI HELPERS */
+let toastT;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);}
+function modal(html){const m=document.getElementById('modal');document.getElementById('modalbox').innerHTML=html;m.classList.add('on');}
+function closeModal(){document.getElementById('modal').classList.remove('on');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fb(id,cls,html){const e=document.getElementById(id);e.className='feedback on '+cls;e.innerHTML=html;}
+function money(v){return '£'+v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+/* confetti */
+const cv=document.getElementById('confetti'),cx=cv.getContext('2d');let parts=[];
+function sizeCv(){cv.width=innerWidth;cv.height=innerHeight;}addEventListener('resize',sizeCv);sizeCv();
+function confetti(n){const cols=['#003E66','#008DA5','#57B29F','#CF9500','#F2C811'];for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight/3,vx:(Math.random()-.5)*12,vy:Math.random()*-10-4,r:Math.random()*6+4,c:cols[i%5],a:Math.random()*6,life:120});if(parts.length===n)anim();}
+function anim(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;p.life--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore();});parts=parts.filter(p=>p.life>0&&p.y<innerHeight+40);if(parts.length)requestAnimationFrame(anim);else cx.clearRect(0,0,cv.width,cv.height);}
+
+/* ======================================================= NAV + HOME */
+const MISSIONS=[
+ {id:'design',n:'Mission 1',t:'Design before you build',d:'Match charts to questions, then lay out the page the owner will read.',badge:['🎨','Designer']},
+ {id:'pq',n:'Mission 2',t:'The Power Query kitchen',d:'Clean real faults from the till exports and leave an audit trail behind you.',badge:['🧹','Query Cleaner']},
+ {id:'dax',n:'Mission 3',t:'The DAX lab',d:'Build measures token by token, then see filter context at work.',badge:['🧪','DAX Apprentice']},
+ {id:'an',n:'Mission 4',t:'The analyst\'s toolkit',d:'Choose the right method, then check what the dashboard can honestly claim.',badge:['🔎','Analyst']},
+ {id:'boss',n:'Mission 5',t:'Monday morning',d:'Ten questions, twenty seconds each, from the owner herself.',badge:['🏆','Monday Morning Hero']}
+];
+function unlocked(i){return i===0||S.done[MISSIONS[i-1].id];}
+function renderHome(){
+  document.getElementById('pname').value=S.name||'';
+  const m=document.getElementById('missions');m.innerHTML='';
+  MISSIONS.forEach((x,i)=>{
+    const b=document.createElement('button');
+    const lock=!unlocked(i),done=S.done[x.id];
+    b.className='mission'+(done?' done':'')+(lock?' locked':'');
+    b.innerHTML=`<span class="tag">${done?'Complete':lock?'Locked':'Open'}</span><div class="num">${x.n}</div><h3>${x.t}</h3><p>${x.d}</p>`;
+    b.onclick=()=>{if(lock){toast('Finish '+MISSIONS[i-1].n+' first');return;}go(x.id);};
+    m.appendChild(b);
+  });
+  const bd=document.getElementById('badges');bd.innerHTML='';
+  MISSIONS.forEach(x=>{const got=S.badges[x.id];bd.innerHTML+=`<span class="badge ${got?'got':''}"><span class="ic">${x.badge[0]}</span>${x.badge[1]}</span>`;});
+}
+function saveName(){S.name=document.getElementById('pname').value.trim();save();toast(S.name?'Saved. Welcome, '+S.name:'Name cleared');}
+function resetAll(){if(confirm('Clear all progress and beans in this browser?')){S={name:'',beans:0,done:{},badges:{}};save();renderXP();renderHome();toast('Fresh start');}}
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s-'+id).classList.add('on');
+  scrollTo({top:0,behavior:'smooth'});
+  if(id==='home')renderHome();
+  if(id==='design')designStart();
+  if(id==='pq')pqStart();
+  if(id==='dax')daxStart();
+  if(id==='an')anStart();
+  if(id==='boss')bossIntro();
+  if(id==='cert')renderCert();
+}
+function completeMission(id,bonus,msg){
+  const first=!S.done[id];
+  S.done[id]=true;S.badges[id]=true;save();
+  if(first)addBeans(bonus);
+  confetti(140);
+  const m=MISSIONS.find(x=>x.id===id),i=MISSIONS.indexOf(m),next=MISSIONS[i+1];
+  modal(`<div class="big">${m.badge[0]}</div><h2 style="text-align:center">${m.badge[1]} badge earned</h2><p style="text-align:center" class="muted">${msg}</p>${first?`<p style="text-align:center"><b>+${bonus} bonus beans</b></p>`:''}<div class="row" style="justify-content:center;margin-top:16px">${next?`<button class="btn gold" onclick="closeModal();go('${next.id}')">On to ${next.n} →</button>`:`<button class="btn gold" onclick="closeModal();go('cert')">See your certificate →</button>`}<button class="btn alt" onclick="closeModal();go('home')">Mission board</button></div>`);
+}
+
+/* ======================================================= MINI CHART ICONS */
+function icon(k){
+  const C='#008DA5',G='#57B29F',P='#96C3D2',Y='#CF9500';
+  const w=64,h=44;let s=`<svg width="${w}" height="${h}" viewBox="0 0 64 44" aria-hidden="true">`;
+  if(k==='bar')s+=`<rect x="2" y="4" width="56" height="7" fill="${C}"/><rect x="2" y="14" width="44" height="7" fill="${C}"/><rect x="2" y="24" width="34" height="7" fill="${C}"/><rect x="2" y="34" width="22" height="7" fill="${C}"/>`;
+  if(k==='column')s+=`<rect x="4" y="6" width="11" height="36" fill="${C}"/><rect x="19" y="14" width="11" height="28" fill="${C}"/><rect x="34" y="10" width="11" height="32" fill="${C}"/><rect x="49" y="22" width="11" height="20" fill="${C}"/>`;
+  if(k==='line')s+=`<polyline points="2,36 16,26 30,30 44,14 62,6" fill="none" stroke="${G}" stroke-width="4"/>`;
+  if(k==='pie')s+=`<circle cx="32" cy="22" r="19" fill="${P}"/><path d="M32 22 L32 3 A19 19 0 0 1 49 30 Z" fill="${C}"/><path d="M32 22 L49 30 A19 19 0 0 1 20 37 Z" fill="${G}"/><path d="M32 22 L20 37 A19 19 0 0 1 14 16 Z" fill="${Y}"/>`;
+  if(k==='card')s+=`<rect x="3" y="7" width="58" height="30" rx="5" fill="#E4F2EE" stroke="${G}" stroke-width="2"/><text x="32" y="28" font-size="13" text-anchor="middle" fill="#003E66" font-weight="700">£13.5k</text>`;
+  if(k==='scatter')[[8,34],[14,30],[20,31],[26,22],[33,24],[40,16],[46,18],[54,8],[58,12]].forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${C}"/>`);
+  if(k==='map')s+=`<rect x="2" y="2" width="60" height="40" rx="6" fill="#E4F2EE"/><circle cx="16" cy="14" r="5" fill="${C}"/><circle cx="40" cy="10" r="5" fill="${C}"/><circle cx="28" cy="28" r="5" fill="${C}"/><circle cx="50" cy="32" r="5" fill="${C}"/>`;
+  if(k==='stack')s+=`<rect x="6" y="20" width="14" height="22" fill="${C}"/><rect x="6" y="10" width="14" height="10" fill="${G}"/><rect x="25" y="24" width="14" height="18" fill="${C}"/><rect x="25" y="14" width="14" height="10" fill="${G}"/><rect x="44" y="16" width="14" height="26" fill="${C}"/><rect x="44" y="6" width="14" height="10" fill="${G}"/>`;
+  if(k==='table')s+=`<rect x="3" y="4" width="58" height="36" fill="#fff" stroke="#CDD7DC"/><rect x="3" y="4" width="58" height="9" fill="#E4F2EE"/><line x1="3" y1="22" x2="61" y2="22" stroke="#CDD7DC"/><line x1="3" y1="31" x2="61" y2="31" stroke="#CDD7DC"/><line x1="25" y1="4" x2="25" y2="40" stroke="#CDD7DC"/>`;
+  if(k==='gauge')s+=`<path d="M8 38 A24 24 0 0 1 56 38" fill="none" stroke="#CDD7DC" stroke-width="9"/><path d="M8 38 A24 24 0 0 1 44 17" fill="none" stroke="${G}" stroke-width="9"/>`;
+  if(k==='slicer')s+=`<rect x="4" y="4" width="10" height="10" fill="${C}"/><rect x="4" y="18" width="10" height="10" fill="#fff" stroke="#5F6E75"/><rect x="4" y="32" width="10" height="10" fill="#fff" stroke="#5F6E75"/><rect x="20" y="6" width="36" height="5" fill="#5F6E75"/><rect x="20" y="20" width="30" height="5" fill="#5F6E75"/><rect x="20" y="34" width="34" height="5" fill="#5F6E75"/>`;
+  if(k==='text')s+=`<rect x="4" y="10" width="56" height="5" fill="#5F6E75"/><rect x="4" y="20" width="44" height="5" fill="#5F6E75"/><rect x="4" y="30" width="50" height="5" fill="#CF9500"/>`;
+  if(k==='title')s+=`<rect x="4" y="12" width="56" height="10" fill="#003E66"/><rect x="4" y="27" width="34" height="5" fill="#96C3D2"/>`;
+  return s+'</svg>';
+}
+
+/* ======================================================= MISSION 1: DESIGN */
+const CHART_Q=[
+ {q:'"Which of my four sites took the most money?"',a:'bar',opts:['bar','pie','line','map'],
+  why:{bar:'Right. Comparing a handful of things side by side is a bar chart, sorted biggest first so she does not have to hunt.',pie:'A pie makes her compare angles, which people are poor at. Four sites side by side is a sorted bar.',line:'A line implies things are connected in order, like days of the week. Sites have no order, so it is a bar.',map:'Tempting, but four sites on one coast tell her nothing a sorted bar does not tell her faster.'}},
+ {q:'"Is trade picking up across the week?"',a:'line',opts:['column','line','card','pie'],
+  why:{line:'Right. Change over time is a line, because the slope is the message.',column:'A column per day works, but the trend is the question and a line shows a trend more clearly than a row of towers.',card:'A card is one number. She is asking about movement, which needs time along the bottom.',pie:'A pie of days would tell her nothing about direction.'}},
+ {q:'"How are we doing overall this week?"',a:'card',opts:['card','gauge','table','scatter'],
+  why:{card:'Right. One number that matters goes on a card, and it sits at the top of the page.',gauge:'A gauge only works if there is a real target to hit. She has not set one, so it is decoration.',table:'A table makes her read and add. She wants the headline.',scatter:'A scatter compares two measures. This is a single figure.'}},
+ {q:'"What are drinks, food and bakery each worth to the business?"',a:'stack',opts:['stack','pie','map','line'],
+  why:{stack:'Right. Parts of a whole across the sites is a stacked bar, three parts is well within the limit of four.',pie:'Close. A pie could show one whole, but she will want it per site, and four pies side by side are unreadable.',map:'Location is not the question here.',line:'There is no time element in this question.'}},
+ {q:'"Do days with more customers also have bigger baskets?"',a:'scatter',opts:['scatter','bar','card','stack'],
+  why:{scatter:'Right. Whether two measures move together is a scatter, one measure on each axis. Just do not call it cause.',bar:'A bar compares categories. This question is about a relationship between two numbers.',card:'A card cannot show a relationship.',stack:'A stacked bar shows composition, not a relationship.'}},
+ {q:'"Show me the exact figure for every product, so I can check it."',a:'table',opts:['table','pie','gauge','column'],
+  why:{table:'Right. When she needs the exact figure rather than the pattern, a table is the honest choice.',pie:'Thirty products in a pie would be unreadable.',gauge:'A gauge shows progress to one target.',column:'Thirty columns is a pattern, not an exact figure she can check.'}},
+];
+let cmI=0,cmScore=0,cmLocked=false;
+const LBL={bar:'Bar chart',column:'Column chart',line:'Line chart',pie:'Pie chart',card:'Card',gauge:'Gauge',table:'Table',scatter:'Scatter',map:'Map',stack:'Stacked bar'};
+function designStart(){cmI=0;cmScore=0;document.getElementById('d-part1').style.display='';document.getElementById('d-part2').style.display='none';document.getElementById('d-tab1').className='step on';document.getElementById('d-tab2').className='step';cmShow();}
+function cmShow(){
+  cmLocked=false;const q=CHART_Q[cmI];
+  document.getElementById('cm-count').textContent='Question '+(cmI+1)+' of '+CHART_Q.length;
+  document.getElementById('cm-prog').style.width=(cmI/CHART_Q.length*100)+'%';
+  document.getElementById('cm-q').textContent=q.q;
+  const o=document.getElementById('cm-opts');o.innerHTML='';
+  shuffle(q.opts).forEach(k=>{const b=document.createElement('button');b.className='opt';b.innerHTML=icon(k)+'<b>'+LBL[k]+'</b>';b.onclick=()=>cmPick(k,b);o.appendChild(b);});
+  document.getElementById('cm-fb').className='feedback';document.getElementById('cm-next').style.display='none';
+}
+function cmPick(k,b){
+  if(cmLocked)return;const q=CHART_Q[cmI];
+  if(k===q.a){cmLocked=true;b.classList.add('right');fb('cm-fb','good',q.why[k]);addBeans(10,'right chart');cmScore++;document.getElementById('cm-next').style.display='';}
+  else{b.classList.add('wrong');b.disabled=true;fb('cm-fb','bad',q.why[k]+' Try again.');}
+}
+function cmNext(){cmI++;if(cmI<CHART_Q.length)cmShow();else{document.getElementById('cm-prog').style.width='100%';toLayout();}}
+
+const COMPS=[
+ {id:'title',l:'Title: Where is the money going?',ic:'title',ok:['title']},
+ {id:'cs',l:'Card: Sales',ic:'card',ok:['k1','k2','k3','k4']},
+ {id:'ct',l:'Card: Transactions',ic:'card',ok:['k1','k2','k3','k4']},
+ {id:'ca',l:'Card: Average spend',ic:'card',ok:['k1','k2','k3','k4']},
+ {id:'cl',l:'Card: Loyalty share',ic:'card',ok:['k1','k2','k3','k4']},
+ {id:'bar',l:'Bar: Sales by site, sorted',ic:'bar',ok:['main']},
+ {id:'line',l:'Line: Sales by day',ic:'line',ok:['side']},
+ {id:'slicer',l:'Slicer: Site',ic:'slicer',ok:['filt']},
+ {id:'tbl',l:'Table: Product detail',ic:'table',ok:['detail']},
+ {id:'note',l:'Text: Sales, not profit',ic:'text',ok:['note']},
+ {id:'pie',l:'Pie: All 31 products',ic:'pie',bad:'A pie with thirty one slices cannot be read.'},
+ {id:'map',l:'Map: Four sites',ic:'map',bad:'A map of four sites on one coast adds nothing a bar does not.'},
+ {id:'gauge',l:'Gauge: Sales vs nothing',ic:'gauge',bad:'There is no target, so the gauge is decoration.'},
+ {id:'staff',l:'Card: Number of staff IDs',ic:'card',bad:'Staff count is not a decision she makes from this page.'},
+];
+const SLOTS=['title','k1','k2','k3','k4','main','side','filt','detail','note'];
+const SLOTNAME={title:'Title',k1:'Card',k2:'Card',k3:'Card',k4:'Card',main:'Main visual',side:'Supporting visual',filt:'Filters',detail:'Detail',note:'Note line'};
+let layout={},selComp=null;
+function toLayout(){
+  document.getElementById('d-part1').style.display='none';document.getElementById('d-part2').style.display='';
+  document.getElementById('d-tab1').className='step ok';document.getElementById('d-tab2').className='step on';
+  toast('Chart match done, '+cmScore+' of '+CHART_Q.length+' first time');layout={};selComp=null;renderLayout();
+  document.getElementById('lb-result').style.display='none';
+}
+function renderLayout(){
+  const p=document.getElementById('palette');p.innerHTML='';
+  const used=Object.values(layout);
+  COMPS.forEach(c=>{const b=document.createElement('button');b.className='chip'+(selComp===c.id?' sel':'')+(used.includes(c.id)?' used':'');b.innerHTML=icon(c.ic).replace('width="64" height="44"','width="34" height="24"')+'<span>'+c.l+'</span>';b.onclick=()=>{if(used.includes(c.id))return;selComp=selComp===c.id?null:c.id;renderLayout();};p.appendChild(b);});
+  const cv2=document.getElementById('canvas');cv2.innerHTML='';
+  SLOTS.forEach(s=>{const d=document.createElement('button');d.className='slot'+(layout[s]?' filled':'')+(selComp&&!layout[s]?' hint':'');d.dataset.slot=s;
+    const c=COMPS.find(x=>x.id===layout[s]);d.innerHTML=c?c.l:SLOTNAME[s];
+    d.onclick=()=>{if(layout[s]){delete layout[s];renderLayout();return;}if(!selComp){toast('Pick a component first');return;}layout[s]=selComp;selComp=null;renderLayout();};
+    cv2.appendChild(d);});
+}
+function clearLayout(){layout={};selComp=null;renderLayout();document.getElementById('lb-result').style.display='none';}
+function scoreLayout(){
+  const placed=Object.entries(layout);const ids=placed.map(p=>p[1]);
+  const checks=[];
+  checks.push([layout.title==='title','A title that names the question the page answers, at the top.']);
+  const cards=['cs','ct','ca','cl'].filter(x=>ids.includes(x));
+  checks.push([cards.length>=3&&['k1','k2','k3','k4'].every(k=>!layout[k]||['cs','ct','ca','cl'].includes(layout[k])),'Three or four cards across the top, and only numbers she would act on.']);
+  checks.push([layout.main==='bar','The main question, sales by site, gets the biggest space top left where the eye lands first.']);
+  checks.push([layout.side==='line','A supporting visual beside it, sales by day, so the two read together.']);
+  checks.push([layout.filt==='slicer','One slicer in one place, filtering the whole page.']);
+  checks.push([layout.detail==='tbl','Detail at the bottom, for when she wants to check a figure.']);
+  checks.push([layout.note==='note','A line saying the figures are sales, not profit.']);
+  const bads=COMPS.filter(c=>c.bad&&ids.includes(c.id));
+  checks.push([bads.length===0,bads.length?'Remove: '+bads.map(b=>b.l+'. '+b.bad).join(' '):'Nothing on the page that is there for decoration.']);
+  const score=checks.filter(c=>c[0]).length,total=checks.length;
+  const r=document.getElementById('lb-result');r.style.display='';
+  r.innerHTML=`<h3>Design score ${score} of ${total}</h3><ul class="scorelist">${checks.map(c=>`<li class="${c[0]?'y':'n'}">${c[1]}</li>`).join('')}</ul>`+
+   (score===total?`<div class="feedback good on">That is a page she can read in five minutes. Notice every space has a reason, and that is exactly what your annotations should say in the report.</div>`:
+   `<div class="feedback info on">Move the pieces marked with ! and check again. Every part of the page should have a reason you could write as an annotation.</div>`);
+  if(score===total)completeMission('design',40,'Six charts matched and a page laid out with a reason for every space.');
+}
+
+/* ======================================================= MISSION 2: POWER QUERY */
+const RAW=[
+ ['T0500001','2026-08-31 08:02','Fleetwood','Flat White','1','3.40'],
+ ['T0500002','2026-08-31 08:15','FLEETWOOD','Latte','2','3.60'],
+ ['T0500003','2026-08-31 08:31',' fleetwood','Traybake','1','2.60'],
+ ['T0500004','2026-08-31 09:05','Fleetwood ','Americano','1','2.90'],
+ ['T0500005','2026-08-31 09:12','Cleveleys','Cappuccino','1','3.50'],
+ ['T0500006','2026-08-31 09:40','cleveleys','Toastie','1','5.20'],
+ ['T0500007','2026-08-31 10:02','CLEVELEYS ','Flat White','9999','3.40'],
+ ['T0500008','2026-08-31 10:18','Poulton','Latte','1','3.60'],
+ ['T0500009','2026-08-31 10:44','Poulton le Fylde','Scone','2','2.40'],
+ ['T0500010','2026-08-31 11:03','poulton','Americano','1','2.90'],
+ ['T0500011','2026-08-31 11:20','St Annes','Mocha','1','3.80'],
+ ['T0500011','2026-08-31 11:20','St Annes','Mocha','1','3.80'],
+ ['T0500012','2026-08-31 11:37','St. Annes','Toastie','1','5.20'],
+ ['T0500013','2026-08-31 12:01','StAnnes','Latte','-2','3.60'],
+ ['T0500014','2026-08-31 12:15','ST ANNES','Flat White','1','3.40'],
+ ['T0500015','2026-08-31 12:40','Fleetwood','Hot Chocolate','1',''],
+ ['T0500016','2026-08-31 13:05','Cleveleys','Brownie','two','2.80'],
+ ['T0500017','2026-08-31 13:22','Poulton','Cappuccino','2','3.50'],
+ ['T0500018','2026-08-31 13:50','St Annes','Scone','1','2.40'],
+ ['T0500019','2026-08-31 14:10','Fleetwood','Toastie','1','5.20'],
+];
+const SITES=['Fleetwood','Cleveleys','Poulton','St Annes'];
+function cap(s){return s.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());}
+const MAP={'St. Annes':'St Annes','Stannes':'St Annes','Poulton Le Fylde':'Poulton'};
+const TOOLS=[
+ {id:'trim',l:'Trim',s:'Transform › Format › Trim',d:'Removes spaces before and after the text. Invisible spaces are why " fleetwood" and "Fleetwood " count as different sites.'},
+ {id:'cap',l:'Capitalize Each Word',s:'Transform › Format',d:'Makes FLEETWOOD and fleetwood both read Fleetwood. Case differences are another way one site becomes three.'},
+ {id:'rep',l:'Replace Values',s:'Transform › Replace Values',d:'Maps the leftover variants onto the four real names. Do this after Trim and Capitalize, or the variants will not match.'},
+ {id:'type',l:'Change Type',s:'Home › Data Type',d:'Sets quantity to Whole Number and unitPrice to Fixed decimal. Text like "two" becomes an Error, which is useful, because now you can find it.'},
+ {id:'err',l:'Remove Errors',s:'Home › Remove Rows',d:'Removes rows where the type change failed. Only works after Change Type, because before that nothing is an error yet.'},
+ {id:'range',l:'Filter quantity 1 to 20',s:'Column filter › Number Filters',d:'Removes the impossible quantities, 9,999 and minus two. The reference data says a real sale is between 1 and 20.'},
+ {id:'dup',l:'Remove Duplicates',s:'Home › Remove Rows',d:'Keeps the first row for each transactionId. A sale counted twice makes a site look busier than it is.'},
+ {id:'blank',l:'Remove blank prices',s:'Column filter › Remove Empty',d:'A sale with no price cannot be valued. Removing it is a judgement, so say so in your report.'},
+];
+let pqSteps=[],pqPrevIds=[];
+function pqRun(steps){
+  let t=RAW.map(r=>({id:r[0],ts:r[1],site:r[2],item:r[3],qty:r[4],price:r[5],typed:false}));
+  const notes=[];
+  steps.forEach(st=>{
+    if(st==='trim')t.forEach(r=>r.site=r.site.trim());
+    if(st==='cap')t.forEach(r=>r.site=cap(r.site));
+    if(st==='rep')t.forEach(r=>{if(MAP[r.site])r.site=MAP[r.site];});
+    if(st==='type')t.forEach(r=>{r.typed=true;r.qty=/^-?\d+$/.test(r.qty)?parseInt(r.qty,10):'Error';r.price=r.price===''||r.price===null?null:parseFloat(r.price);});
+    if(st==='err')t=t.filter(r=>r.qty!=='Error');
+    if(st==='range')t=t.filter(r=>typeof r.qty!=='number'||(r.qty>=1&&r.qty<=20));
+    if(st==='dup'){const seen=new Set();t=t.filter(r=>{if(seen.has(r.id))return false;seen.add(r.id);return true;});}
+    if(st==='blank')t=t.filter(r=>!(r.price===null||r.price===''));
+  });
+  return t;
+}
+function pqStats(t){
+  const sites=new Set(t.map(r=>r.site));
+  let total=0;t.forEach(r=>{const q=parseFloat(r.qty),p=parseFloat(r.price);if(!isNaN(q)&&!isNaN(p))total+=q*p;});
+  const ids=t.map(r=>r.id);const dups=ids.length-new Set(ids).size;
+  const imp=t.filter(r=>{const q=parseFloat(r.qty);return !isNaN(q)&&(q<1||q>20);}).length;
+  const errs=t.filter(r=>r.qty==='Error'||(!r.typed&&!/^-?\d+$/.test(String(r.qty)))).length;
+  const blanks=t.filter(r=>r.price===null||r.price==='').length;
+  return {rows:t.length,sites:sites.size,siteList:[...sites],total,dups,imp,errs,blanks,typed:t.every(r=>r.typed)};
+}
+function pqStart(){pqSteps=[];pqPrevIds=[];pqRender(true);fb('pq-fb','info','Start by looking at the site column. How many ways can you spell four towns? Then look at quantity.');}
+function pqRender(first){
+  const t=pqRun(pqSteps),st=pqStats(t);
+  const k=document.getElementById('pq-kpis');
+  const okSites=st.sites===4&&SITES.every(s=>st.siteList.includes(s));
+  k.innerHTML=`<div class="kpi"><div class="l">Rows</div><div class="v">${st.rows}</div></div>
+   <div class="kpi ${okSites?'ok':'warn'}"><div class="l">Distinct sites</div><div class="v">${st.sites}</div></div>
+   <div class="kpi ${st.imp||st.errs?'warn':'ok'}"><div class="l">Impossible or bad qty</div><div class="v">${st.imp+st.errs}</div></div>
+   <div class="kpi ${st.dups?'warn':'ok'}"><div class="l">Duplicate IDs</div><div class="v">${st.dups}</div></div>
+   <div class="kpi ${st.total>1000?'warn':'ok'}"><div class="l">Total Sales the owner sees</div><div class="v">${money(st.total)}</div></div>`;
+  const tools=document.getElementById('pq-tools');tools.innerHTML='';
+  TOOLS.forEach(x=>{const b=document.createElement('button');b.className='tool'+(pqSteps.includes(x.id)?' used':'');b.innerHTML=`<b>${x.l}</b><small>${x.s}</small>`;b.onclick=()=>pqApply(x);tools.appendChild(b);});
+  const ap=document.getElementById('pq-applied');
+  const names={trim:'Trimmed Text',cap:'Capitalized Each Word',rep:'Replaced Value',type:'Changed Type',err:'Removed Errors',range:'Filtered Rows',dup:'Removed Duplicates',blank:'Removed Blank Prices'};
+  ap.innerHTML='<li>Source</li><li>Promoted Headers</li>'+pqSteps.map((s,i)=>`<li>${names[s]}<button title="Delete this step" aria-label="Delete step" onclick="pqUndo(${i})">×</button></li>`).join('');
+  const ids=t.map(r=>r.id+r.site+r.qty);
+  const tb=document.getElementById('pq-table');
+  tb.innerHTML='<tr><th>transactionId</th><th>timestamp</th><th>site</th><th>item</th><th>quantity</th><th>unitPrice</th></tr>'+t.map(r=>{
+    const siteBad=!SITES.includes(r.site);const q=parseFloat(r.qty);const qBad=r.qty==='Error'||isNaN(q)||q<1||q>20;
+    const pBad=r.price===null||r.price==='';
+    const fresh=!first&&!pqPrevIds.includes(r.id+r.site+r.qty);
+    return `<tr class="${fresh?'flash':''}"><td>${esc(r.id)}</td><td>${esc(r.ts)}</td><td class="${siteBad?'bad':''}">${esc('"'+r.site+'"')}</td><td>${esc(r.item)}</td><td class="${r.qty==='Error'?'err':qBad?'bad':''}">${esc(r.qty)}</td><td class="${pBad?'err':''}">${pBad?(r.typed?'null':'(blank)'):esc(typeof r.price==='number'?r.price.toFixed(2):r.price)}</td></tr>`;}).join('');
+  pqPrevIds=ids;
+  const goals=[[okSites,'Exactly four site names'],[st.typed,'Data types set'],[st.errs===0,'No text in a number column'],[st.imp===0,'No impossible quantities'],[st.dups===0,'No duplicate transactions'],[st.blanks===0,'Every sale has a price']];
+  document.getElementById('pq-goal').innerHTML=goals.map(g=>`<li class="${g[0]?'y':''}">${g[1]}</li>`).join('');
+  return {st,goals};
+}
+function pqApply(x){
+  if(pqSteps.includes(x.id)){toast('Already in Applied Steps. Delete it there to undo.');return;}
+  const before=pqStats(pqRun(pqSteps));
+  pqSteps.push(x.id);
+  const {st}=pqRender(false);
+  let msg=`<b>${x.l}.</b> ${x.d}`;
+  if(x.id==='rep'&&!(pqSteps.includes('trim')&&pqSteps.includes('cap')))msg+=` <br><b>Notice:</b> some variants did not match, because they still have stray spaces or the wrong case. Delete this step, Trim and Capitalize first, then Replace.`;
+  if(x.id==='err'&&!pqSteps.includes('type'))msg+=` <br><b>Notice:</b> nothing was removed. Until you Change Type, "two" is just text and not an error yet. Delete this step and add it again after Change Type, because steps run in order.`;
+  if(x.id==='range'&&!pqSteps.includes('type'))msg+=` <br><b>Notice:</b> Power BI cannot filter numbers that are still stored as text. Delete this step, set the type, then add the filter again.`;
+  if(before.total!==st.total)msg+=`<br>Total Sales moved from ${money(before.total)} to ${money(st.total)}.`;
+  if(before.sites!==st.sites)msg+=`<br>Distinct sites went from ${before.sites} to ${st.sites}.`;
+  fb('pq-fb','info',msg);addBeans(5);
+}
+function pqUndo(i){pqSteps.splice(i,1);pqRender(false);fb('pq-fb','info','Step deleted. Every step after it has been replayed, exactly as Power Query does.');}
+function pqCloseApply(){
+  const {st,goals}=pqRender(false);
+  const miss=goals.filter(g=>!g[0]);
+  if(miss.length){fb('pq-fb','bad','<b>Not yet.</b> If you apply now, the owner sees '+money(st.total)+' and these are still wrong: '+miss.map(m=>m[1].toLowerCase()).join(', ')+'.');return;}
+  fb('pq-fb','good',`<b>Applied.</b> ${st.rows} clean rows, four sites, and a Total Sales of ${money(st.total)} the owner can trust. Every step is in Applied Steps, which is the screenshot your report needs.`);
+  completeMission('pq',50,'Four sites, no impossible values, no duplicates, and an audit trail of every step.');
+}
+
+/* ======================================================= MISSION 3: DAX */
+function cleanTable(){return pqRun(['trim','cap','rep','type','err','range','dup','blank']);}
+const DAX=[
+ {name:'Total Sales',desc:'Revenue, worked out row by row and then totalled, so it stays right under any filter.',
+  ans:['SUMX','(','till',',','till[quantity]','*','till[unitPrice]',')'],extra:['SUM','till[site]','+'],
+  hint:'SUMX takes a table, then an expression to work out on every row. Quantity times price.',
+  calc:t=>t.reduce((a,r)=>a+r.qty*r.price,0),fmt:money},
+ {name:'Transactions',desc:'How many sales. A different question from how much money.',
+  ans:['COUNTROWS','(','till',')'],extra:['COUNT','till[quantity]','SUM'],
+  hint:'You are counting rows in a table, so the function name says exactly that.',
+  calc:t=>t.length,fmt:v=>v.toLocaleString('en-GB')},
+ {name:'Average Spend',desc:'The two above combined. Uses DIVIDE so a zero cannot break the card.',
+  ans:['DIVIDE','(','[Total Sales]',',','[Transactions]',')'],extra:['/','AVERAGE','till[unitPrice]'],
+  hint:'DIVIDE takes the top number, then the bottom number. Both are measures you have already written.',
+  calc:t=>t.length?t.reduce((a,r)=>a+r.qty*r.price,0)/t.length:0,fmt:money},
+ {name:'Fleetwood Sales',desc:'CALCULATE changes the filter before the measure is worked out. Here it forces the site to Fleetwood.',
+  ans:['CALCULATE','(','[Total Sales]',',','till[site]','=','"Fleetwood"',')'],extra:['FILTER','"Poulton"','SUMX'],
+  hint:'CALCULATE takes the measure first, then the filter to apply.',
+  calc:t=>t.filter(r=>r.site==='Fleetwood').reduce((a,r)=>a+r.qty*r.price,0),fmt:money,ignoresSite:true},
+];
+let xI=0,xPicked=[],xPool=[];
+function tokClass(t){if(/^[A-Z]{3,}$/.test(t))return 'fn';if(t.startsWith('"'))return 'str';if(t.includes('['))return 'col';return '';}
+function daxStart(){xI=0;document.getElementById('x-build').style.display='';document.getElementById('x-context').style.display='none';document.getElementById('x-quiz').style.display='none';daxShow();}
+function daxTabs(){const s=document.getElementById('x-steps');s.innerHTML=DAX.map((d,i)=>`<span class="step ${i<xI?'ok':i===xI?'on':''}">${d.name}</span>`).join('')+`<span class="step ${xI>=DAX.length?'on':''}">Filter context</span><span class="step">Measure or column</span>`;}
+function daxShow(){
+  const d=DAX[xI];xPicked=[];xPool=shuffle(d.ans.concat(d.extra).map((t,i)=>({t,i})));
+  document.getElementById('x-title').textContent='Measure '+(xI+1)+' of '+DAX.length+': '+d.name;
+  document.getElementById('x-desc').textContent=d.desc;
+  document.getElementById('x-fb').className='feedback';daxTabs();daxDraw();
+}
+function daxDraw(){
+  const d=DAX[xI];
+  document.getElementById('x-formula').innerHTML=`<span class="lhs">${esc(d.name)} =</span>`+xPicked.map((p,k)=>`<button class="tok ${tokClass(p.t)}" onclick="daxRemove(${k})">${esc(p.t)}</button>`).join('');
+  document.getElementById('x-tokens').innerHTML=xPool.map(p=>`<button class="tok ${tokClass(p.t)} ${xPicked.includes(p)?'used':''}" onclick="daxPick(${p.i})">${esc(p.t)}</button>`).join('');
+}
+function daxPick(i){const p=xPool.find(x=>x.i===i);if(xPicked.includes(p))return;xPicked.push(p);daxDraw();}
+function daxRemove(k){xPicked.splice(k,1);daxDraw();}
+function daxReset(){xPicked=[];daxDraw();document.getElementById('x-fb').className='feedback';}
+function daxHint(){fb('x-fb','info',DAX[xI].hint);}
+function daxCheck(){
+  const d=DAX[xI];const got=xPicked.map(p=>p.t);
+  if(got.join('|')===d.ans.join('|')){
+    const v=d.calc(cleanTable());
+    fb('x-fb','good',`<div class="row"><div class="cardval"><div class="l">${esc(d.name)}</div><div class="v">${d.fmt(v)}</div></div><div style="flex:1;min-width:220px"><b>That measure works.</b> On your cleaned sample it returns ${d.fmt(v)}. It now sits in the Data pane with a calculator icon beside it and you can drop it on any visual.</div></div><div class="row" style="margin-top:12px"><button class="btn" onclick="daxAdvance()">${xI<DAX.length-1?'Next measure →':'See filter context →'}</button></div>`);
+    addBeans(15,d.name+' written');
+  } else {
+    let i=0;while(i<got.length&&got[i]===d.ans[i])i++;
+    const msg=got.length===0?'Tap the tokens to build the formula.':i<got.length?`The first ${i} token${i===1?' is':'s are'} right. "${esc(got[i])}" is where it goes wrong.`:'Right so far, but it is not finished yet.';
+    const extra=got.includes('SUM')?' SUM only adds up one column, it cannot multiply two together row by row. That is why SUMX exists.':got.includes('/')?' A slash would break the card if Transactions were ever zero. DIVIDE handles it.':'';
+    fb('x-fb','bad',msg+extra);
+  }
+}
+function daxAdvance(){xI++;if(xI<DAX.length)daxShow();else daxContext();}
+let ctxSite='All';
+function daxContext(){
+  daxTabs();document.getElementById('x-build').style.display='none';document.getElementById('x-context').style.display='';ctxSite='All';
+  const sl=document.getElementById('x-slicer');sl.innerHTML=['All'].concat(SITES).map(s=>`<button class="${s==='All'?'on':''}" onclick="daxSlice('${s}')">${s}</button>`).join('');daxCards();
+}
+function daxSlice(s){ctxSite=s;document.querySelectorAll('#x-slicer button').forEach(b=>b.classList.toggle('on',b.textContent===s));daxCards();
+  if(s!=='All'&&s!=='Fleetwood')fb('x-ctxfb','info',`Three cards changed to ${s} only, because the slicer added a filter. <b>Fleetwood Sales did not move.</b> CALCULATE replaced the site filter with Fleetwood, so it ignores the slicer. That is either exactly what you want or a nasty surprise, so know which.`);
+  else if(s==='Fleetwood')fb('x-ctxfb','info','With Fleetwood selected, Total Sales and Fleetwood Sales match. Now pick a different site and watch the last card.');
+  else fb('x-ctxfb','info','No filter, so every measure is worked out across all four sites.');
+  if(!S._ctx){S._ctx=1;addBeans(10,'filter context spotted');}
+}
+function daxCards(){
+  const all=cleanTable();const t=ctxSite==='All'?all:all.filter(r=>r.site===ctxSite);
+  document.getElementById('x-cards').innerHTML=DAX.map(d=>`<div class="cardval"><div class="l">${d.name}</div><div class="v">${d.fmt(d.ignoresSite?d.calc(all):d.calc(t))}</div></div>`).join('');
+}
+const MC=[
+ ['Total sales for whatever the slicer has selected','m','It has to recalculate every time the filter changes, so it is a measure.'],
+ ['Line value on every row, quantity times price, so rows can be sorted','c','It belongs to each row and never changes with a filter, so it is a column.'],
+ ['Average spend per transaction','m','A ratio of two totals, worked out for whatever is on screen, so it is a measure.'],
+ ['A weekday or weekend label for each sale','c','A fixed label on each row that you can slice by, so it is a column.'],
+ ['Loyalty share of transactions','m','A share of a total that changes with the filter, so it is a measure.'],
+ ['The hour of the day pulled from the timestamp','c','Fixed per row and used to group by, so it is a column. Doing it in Power Query is even better.'],
+];
+let mcDone=0;
+function daxToQuiz(){
+  document.getElementById('x-context').style.display='none';document.getElementById('x-quiz').style.display='';mcDone=0;
+  const g=document.getElementById('x-sort');g.innerHTML='';
+  shuffle(MC).forEach((m,i)=>{g.innerHTML+=`<div>${m[0]}</div><div class="pill2" data-a="${m[1]}" data-why="${esc(m[2])}"><button onclick="mcPick(this,'m')">Measure</button><button onclick="mcPick(this,'c')">Column</button></div>`;});
+  document.getElementById('x-sortfb').className='feedback';
+}
+function mcPick(b,v){
+  const p=b.parentElement;if(p.dataset.done)return;
+  if(v===p.dataset.a){b.classList.add('right');p.dataset.done=1;mcDone++;addBeans(5);fb('x-sortfb','good',p.dataset.why);
+    if(mcDone===MC.length)setTimeout(()=>completeMission('dax',50,'Four measures written, filter context understood, and measures told apart from columns.'),600);}
+  else{b.classList.add('wrong');fb('x-sortfb','bad','Not quite. Ask yourself, does it change when the slicer changes? If yes, it is a measure.');}
+}
+
+/* ======================================================= MISSION 4: ANALYTICAL METHODS */
+const METHODS=['Aggregation','Comparison and ranking','Trend','Ratio','Segmentation','Contribution','Correlation','Rule it out'];
+const AM=[
+ ['"What did each site take this week?"','Aggregation','Totalling sales by site is aggregation, the method most of her questions start with.'],
+ ['"Put my four sites in order, best first."','Comparison and ranking','Ordering sites against each other is comparison and ranking.'],
+ ['"Is trade picking up through the week?"','Trend','Movement over time is trend analysis. With one week of data, say so honestly.'],
+ ['"What does a typical customer spend per visit?"','Ratio','Sales divided by transactions is a ratio, and ratios are usually the measures worth building.'],
+ ['"Do loyalty members spend differently from everyone else?"','Segmentation','Splitting the same figure by a group is segmentation.'],
+ ['"How much of revenue comes from the top five products?"','Contribution','Share of a total from the biggest few is contribution analysis, the classic eighty twenty check.'],
+ ['"Do busier days also have bigger baskets?"','Correlation','Two measures moving together is correlation. It is a pattern, never a cause.'],
+ ['"Forecast next Christmas from this week\'s sales."','Rule it out','One week of data cannot support a forecast. Naming a method you ruled out, and why, is what the brief asks for.'],
+];
+let amI=0,amLocked=false,amOrder=[];
+function anStart(){amI=0;amOrder=shuffle(AM);document.getElementById('a-part1').style.display='';document.getElementById('a-part2').style.display='none';document.getElementById('a-tab1').className='step on';document.getElementById('a-tab2').className='step';amShow();}
+function amShow(){
+  amLocked=false;const q=amOrder[amI];
+  document.getElementById('am-count').textContent='Question '+(amI+1)+' of '+AM.length;
+  document.getElementById('am-prog').style.width=(amI/AM.length*100)+'%';
+  document.getElementById('am-q').textContent=q[0];
+  const o=document.getElementById('am-opts');o.innerHTML='';
+  METHODS.forEach(m=>{const b=document.createElement('button');b.className='opt';b.innerHTML='<b>'+m+'</b>';b.onclick=()=>amPick(m,b);o.appendChild(b);});
+  document.getElementById('am-fb').className='feedback';document.getElementById('am-next').style.display='none';
+}
+function amPick(m,b){if(amLocked)return;const q=amOrder[amI];
+  if(m===q[1]){amLocked=true;b.classList.add('right');fb('am-fb','good',q[2]);addBeans(8,'method matched');document.getElementById('am-next').style.display='';}
+  else{b.classList.add('wrong');b.disabled=true;fb('am-fb','bad','Not this one. Think about what you would actually do to the numbers to answer it.');}}
+function amNext(){amI++;if(amI<AM.length)amShow();else toClaims();}
+
+const BARS=[['Fleetwood',3907.50],['St Annes',3601.55],['Cleveleys',3176.65],['Poulton',2828.30]];
+const CC=[
+ ['Fleetwood took the most money this week.','Supported','Supported. The sorted bar shows it directly.'],
+ ['Fleetwood is the most profitable site.','Overclaim','Overclaim. The caveat says it plainly, this is sales, not profit. Without costs, wages and rent nobody can rank profit.'],
+ ['St Annes took more than Cleveleys.','Supported','Supported. £3,601.55 against £3,176.65.'],
+ ['Poulton should be closed.','Overclaim','Overclaim. Lowest sales is not lowest profit, and one week is not a pattern. That is a decision the data cannot carry.'],
+ ['About a third of transactions carry a loyalty ID.','Supported','Supported. 33.8 per cent, which is 1,025 of 3,032.'],
+ ['The loyalty app pays for itself.','Cannot tell','Cannot tell. The fee is not in the data. The honest answer is to say what to start recording.'],
+ ['Sales are rising week on week.','Cannot tell','Cannot tell. There is one week here. You need at least a few before you can talk about a trend.'],
+];
+let ccI=0,ccLocked=false;
+function toClaims(){
+  document.getElementById('a-part1').style.display='none';document.getElementById('a-part2').style.display='';
+  document.getElementById('a-tab1').className='step ok';document.getElementById('a-tab2').className='step on';
+  const mx=BARS[0][1];document.getElementById('a-bars').innerHTML=BARS.map(b=>`<div class="bar"><span style="text-align:left;font-weight:400">${b[0]}</span><i style="width:${b[1]/mx*100}%"></i><span>${money(b[1])}</span></div>`).join('');
+  ccI=0;ccShow();
+}
+function ccShow(){ccLocked=false;const q=CC[ccI];
+  document.getElementById('cc-count').textContent='Statement '+(ccI+1)+' of '+CC.length;
+  document.getElementById('cc-prog').style.width=(ccI/CC.length*100)+'%';
+  document.getElementById('cc-q').textContent='"'+q[0]+'"';
+  const o=document.getElementById('cc-opts');o.innerHTML='';
+  [['Supported','The dashboard shows this'],['Overclaim','It says more than the data can'],['Cannot tell','The data needed is not here']].forEach(x=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`<div><b>${x[0]}</b><div class="small muted">${x[1]}</div></div>`;b.onclick=()=>ccPick(x[0],b);o.appendChild(b);});
+  document.getElementById('cc-fb').className='feedback';document.getElementById('cc-next').style.display='none';}
+function ccPick(v,b){if(ccLocked)return;const q=CC[ccI];
+  if(v===q[1]){ccLocked=true;b.classList.add('right');fb('cc-fb','good',q[2]);addBeans(10,'claim checked');document.getElementById('cc-next').style.display='';}
+  else{b.classList.add('wrong');b.disabled=true;fb('cc-fb','bad','Look again at the caveat line and at how much time the data covers.');}}
+function ccNext(){ccI++;if(ccI<CC.length)ccShow();else{document.getElementById('cc-prog').style.width='100%';completeMission('an',50,'Eight methods matched and seven claims judged honestly against the evidence.');}}
+
+/* ======================================================= MISSION 5: BOSS */
+const BOSS=[
+ ['Your total is about £34,000 too high. What do you check first?',['A 9,999 quantity still in the data','The colour of the bar chart','The slicer','The page title'],0],
+ ['You cleaned everything in Power Query but the report has not changed. Why?',['You did not press Close and Apply','Power BI needs restarting','The measure is wrong','The file is too big'],0],
+ ['Power BI will not create your relationship. The likely cause?',['Duplicate values on the one side','Too many columns','The wrong chart type','No slicer on the page'],0],
+ ['Why DIVIDE rather than a slash in Average Spend?',['It handles a zero without breaking the card','It is faster to type','It rounds the answer','It is the only way to divide in DAX'],0],
+ ['Which button should you press in the file preview?',['Transform Data','Load','Cancel','Refresh'],0],
+ ['She asks which site makes the most profit. Your honest answer?',['The data shows sales, not profit, so I cannot say yet','Fleetwood','Poulton','All four are equal'],0],
+ ['Best chart for sales by site?',['Sorted bar','Pie','Map','Gauge'],0],
+ ['Best chart for sales across the week?',['Line','Pie','Table','Card'],0],
+ ['Total sales for whatever is selected on the slicer is a…',['Measure','Calculated column','Relationship','Applied step'],0],
+ ['Why Trim before Replace Values on the site column?',['Stray spaces stop the variants matching','Trim makes the file smaller','Replace Values deletes spaces anyway','It does not matter'],0],
+ ['Where does a slicer belong on her page?',['One place, filtering the whole page','A copy beside every chart','Hidden on a second page','Nowhere, she can filter herself'],0],
+ ['How many cards should sit across the top?',['Three or four that she acts on','As many as fit','One for every column','None'],0],
+ ['What does SUMX do that SUM cannot?',['Works out an expression on every row, then totals it','Adds two tables together','Sorts the column','Counts the rows'],0],
+ ['Forecasting next Christmas from one week of data is…',['A method to rule out, and say why','The best method available','Correlation','Segmentation'],0],
+ ['What is Applied Steps for?',['A record of every transformation you made','Undoing the whole file','Storing measures','Choosing the chart'],0],
+ ['Loyalty members spend differently to others. Which method shows it?',['Segmentation','Trend','Correlation','Aggregation'],0],
+];
+let bQ=[],bI=0,bScore=0,bStreak=0,bBeans=0,bTimer=null,bLeft=0,bLocked=false;
+function bossIntro(){document.getElementById('b-intro').style.display='';document.getElementById('b-game').style.display='none';document.getElementById('b-end').style.display='none';}
+function bossStart(){bQ=shuffle(BOSS).slice(0,10);bI=0;bScore=0;bStreak=0;bBeans=0;document.getElementById('b-intro').style.display='none';document.getElementById('b-game').style.display='';bossShow();}
+function bossShow(){
+  bLocked=false;const q=bQ[bI];
+  document.getElementById('b-n').textContent='Question '+(bI+1)+' of 10';
+  document.getElementById('b-score').textContent=bScore;
+  document.getElementById('b-streak').textContent=bStreak>=2?'🔥 Streak ×'+bStreak:'';
+  document.getElementById('b-q').textContent=q[0];
+  const o=document.getElementById('b-opts');o.innerHTML='';
+  shuffle(q[1].map((t,i)=>({t,i}))).forEach(x=>{const b=document.createElement('button');b.className='opt';b.innerHTML='<b>'+esc(x.t)+'</b>';b.onclick=()=>bossPick(x.i,b);o.appendChild(b);});
+  document.getElementById('b-fb').className='feedback';
+  bLeft=200;clearInterval(bTimer);const bar=document.getElementById('b-timer');
+  bTimer=setInterval(()=>{bLeft--;bar.style.width=(bLeft/2)+'%';if(bLeft<=0){clearInterval(bTimer);bossTimeout();}},100);
+}
+function bossPick(i,b){if(bLocked)return;bLocked=true;clearInterval(bTimer);const q=bQ[bI];
+  const btns=[...document.querySelectorAll('#b-opts .opt')];
+  if(i===q[2]){b.classList.add('right');bScore++;bStreak++;const gain=5*Math.min(bStreak,4);bBeans+=gain;fb('b-fb','good','Right. +'+gain+' beans'+(bStreak>=2?', streak ×'+Math.min(bStreak,4):''));}
+  else{b.classList.add('wrong');bStreak=0;btns.find(x=>x.textContent===q[1][q[2]]).classList.add('right');fb('b-fb','bad','The answer was: '+esc(q[1][q[2]]));}
+  setTimeout(bossNext,1400);}
+function bossTimeout(){bLocked=true;bStreak=0;const q=bQ[bI];[...document.querySelectorAll('#b-opts .opt')].find(x=>x.textContent===q[1][q[2]]).classList.add('right');fb('b-fb','bad','Out of time. She has moved on to her next question.');setTimeout(bossNext,1400);}
+function bossNext(){bI++;if(bI<10)bossShow();else bossEnd();}
+function bossEnd(){
+  document.getElementById('b-game').style.display='none';const e=document.getElementById('b-end');e.style.display='';
+  addBeans(bBeans);
+  const pass=bScore>=7;
+  e.innerHTML=`<h2>${bScore} out of 10</h2><p class="lead">${pass?'She closed the laptop and said thank you. That is a pass.':'She has a few doubts. Have another go, the questions change each time.'}</p><p><b>+${bBeans} beans</b> from this round.</p><div class="row"><button class="btn gold" onclick="bossStart()">Play again</button>${pass?`<button class="btn" onclick="go('cert')">Get my certificate →</button>`:''}<button class="btn alt" onclick="go('home')">Mission board</button></div>`;
+  if(pass)completeMission('boss',60,'Ten of her questions under pressure, and she trusts the dashboard.');
+}
+
+/* ======================================================= CERTIFICATE */
+function renderCert(){
+  const all=MISSIONS.every(m=>S.done[m.id]);
+  const nm=S.name||'Your name here';
+  document.getElementById('certbox').innerHTML=`<div class="t">Dashboard Academy · SEN606 Data Analytics</div><div class="n">${esc(nm)}</div><div class="s">${all?'has completed all five missions and designed, built and analysed a Power BI dashboard for Pour Decisions':'has completed '+Object.keys(S.done).length+' of 5 missions so far'}</div><div class="badges" style="justify-content:center;margin-top:20px">${MISSIONS.map(m=>`<span class="badge ${S.badges[m.id]?'got':''}"><span class="ic">${m.badge[0]}</span>${m.badge[1]}</span>`).join('')}</div><p style="margin-top:22px"><b>${S.beans} beans</b> · ${level().l[1]} · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</p><p class="small muted">Blackpool School of Computing</p>${S.name?'':'<p class="small noprint"><a href="#" onclick="go(\'home\');return false">Add your name on the mission board first</a></p>'}`;
+}
+
+/* ======================================================= BOOT */
+renderXP();renderHome();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
